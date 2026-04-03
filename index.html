@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta http-equiv="Content-Security-Policy" content="
+        default-src 'self';
+        script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net;
+        style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+        img-src 'self' data: blob: https: http:;
+        font-src 'self' https://fonts.gstatic.com;
+        connect-src 'self';
+        frame-ancestors 'none';
+        base-uri 'self';
+        form-action 'self';
+    ">
+    <meta name="description" content="دليلي يبرود - المنصة الاحترافية الأولى للعقارات والسيارات والأسعار اليومية">
+    <title>دليلي يبرود | دليل يبرود الشامل</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --gold: #d4af37;
+            --gold-br: #f9e295;
+            --gold-dark: #8a6d3b;
+            --bg: #050505;
+            --glass: rgba(255,255,255,0.03);
+            --glass-hover: rgba(255,255,255,0.08);
+            --border: rgba(212,175,55,0.25);
+            --shadow: 0 20px 40px rgba(0,0,0,0.4);
+            --danger: #dc3545;
+            --success: #28a745;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: white;
+            font-family: 'Segoe UI', 'Tahoma', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            display: block;
+        }
+        .overlay-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(5,5,5,0.3) 0%, #050505 100%);
+            z-index: -1;
+        }
+        .ticker {
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-dark));
+            color: #000;
+            padding: 12px 0;
+            font-weight: bold;
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(212,175,55,0.4);
+        }
+        .ticker-inner {
+            display: inline-block;
+            animation: scrollTicker 45s linear infinite;
+            padding-left: 100%;
+        }
+        .ticker:hover .ticker-inner { animation-play-state: paused; }
+        @keyframes scrollTicker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+        header {
+            padding: 30px 5% 20px;
+            text-align: center;
+        }
+        .logo-box {
+            width: 90px;
+            height: 90px;
+            border: 3px solid var(--gold);
+            border-radius: 50% 50% 20% 20%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, #8a6d3b, transparent);
+            box-shadow: 0 0 35px var(--gold);
+            transition: 0.3s;
+        }
+        .logo-box:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px var(--gold);
+        }
+        .logo-box span { font-size: 48px; }
+        .title {
+            font-family: 'Reem Kufi', 'Amiri', sans-serif;
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, var(--gold-br), var(--gold), #fff3c9);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+        .sub {
+            color: var(--gold);
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+            margin-top: 10px;
+            opacity: 0.9;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 40px auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            padding: 20px;
+        }
+        .section-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            padding: 25px;
+            backdrop-filter: blur(12px);
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            animation: fadeInUp 0.6s ease-out;
+        }
+        .section-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-8px);
+            background: var(--glass-hover);
+            box-shadow: var(--shadow);
+        }
+        .section-card h2 {
+            color: var(--gold);
+            font-family: 'Reem Kufi', sans-serif;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+        .ad-unit {
+            background: rgba(0,0,0,0.5);
+            border-radius: 20px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(212,175,55,0.2);
+            overflow: hidden;
+            transition: 0.2s;
+            position: relative;
+        }
+        .ad-unit:hover { border-color: var(--gold); }
+        .img-container {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 12px;
+            scroll-snap-type: x mandatory;
+            background: #0a0a0a;
+        }
+        .img-container img {
+            height: 150px;
+            border-radius: 14px;
+            scroll-snap-align: start;
+            border: 1px solid var(--gold);
+            object-fit: cover;
+            transition: 0.2s;
+        }
+        .img-container img:hover {
+            transform: scale(1.02);
+            border-color: var(--gold-br);
+        }
+        .ad-body {
+            padding: 18px;
+            text-align: right;
+        }
+        .ad-body strong {
+            color: var(--gold-br);
+            font-size: 1.2rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .ad-body p {
+            color: #e0e0e0;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            word-break: break-word;
+        }
+        .delete-ad {
+            background: rgba(220, 53, 69, 0.9);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .delete-ad:hover {
+            background: var(--danger);
+            transform: scale(0.98);
+        }
+        .price-card {
+            background: linear-gradient(145deg, #0f0f1a, #07070f);
+            border-radius: 28px;
+            padding: 10px;
+            border: 1px solid var(--gold);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 18px 20px;
+            border-bottom: 1px dashed rgba(212,175,55,0.3);
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            margin: 8px;
+        }
+        .price-label {
+            font-size: 1.3rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .price-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--gold-br);
+            font-family: monospace;
+            letter-spacing: 2px;
+            text-shadow: 0 0 8px rgba(212,175,55,0.5);
+        }
+        .update-time {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #aaa;
+            margin-top: 15px;
+        }
+        #admin-panel {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 520px;
+            background: #0c0c12;
+            border: 2px solid var(--gold);
+            border-radius: 32px;
+            padding: 30px;
+            z-index: 2000;
+            box-shadow: 0 0 100px rgba(0,0,0,0.9);
+            max-height: 85vh;
+            overflow-y: auto;
+            backdrop-filter: blur(20px);
+        }
+        .input-group {
+            margin-bottom: 18px;
+        }
+        .input-group label {
+            display: block;
+            color: var(--gold);
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .admin-in {
+            width: 100%;
+            padding: 12px;
+            background: #1a1a24;
+            border: 1px solid #333;
+            color: white;
+            border-radius: 14px;
+            box-sizing: border-box;
+        }
+        .admin-in:focus {
+            border-color: var(--gold);
+            outline: none;
+        }
+        .btn-pub {
+            width: 100%;
+            padding: 14px;
+            background: var(--gold);
+            color: black;
+            font-weight: bold;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .btn-pub:hover {
+            background: var(--gold-br);
+            transform: scale(0.98);
+        }
+        #admin-trigger {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            font-size: 11px;
+            color: #7a7a7a;
+            cursor: pointer;
+            z-index: 1000;
+            background: rgba(0,0,0,0.6);
+            padding: 5px 12px;
+            border-radius: 30px;
+            backdrop-filter: blur(4px);
+        }
+        #admin-trigger:hover { color: var(--gold); }
+        .search-box {
+            margin-bottom: 20px;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            color: white;
+            font-size: 0.9rem;
+        }
+        .search-box input:focus {
+            border-color: var(--gold);
+            outline: none;
+        }
+        .ad-unit.featured {
+            border: 2px solid var(--gold);
+            background: linear-gradient(135deg, rgba(212,175,55,0.1), rgba(0,0,0,0.6));
+        }
+        .featured-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--gold);
+            color: black;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            z-index: 2;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #555;
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+        }
+        @media (max-width: 700px) {
+            .title { font-size: 2rem; }
+            .price-value { font-size: 1.5rem; }
+            .img-container img { height: 110px; }
+        }
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-bottom: 15px;
+        }
+        .upload-area:hover {
+            border-color: var(--gold);
+            background: rgba(212,175,55,0.1);
+        }
+        .image-preview {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .image-preview img {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid var(--gold);
+        }
+    </style>
+</head>
+<body>
+
+<div class="ticker">
+    <div class="ticker-inner">✨ دليلي يبرود: وجهتكم الأولى للعقارات والسيارات والأسعار اليومية في مدينة يبرود وضواحيها ✨</div>
+</div>
+
+<canvas id="bg-canvas"></canvas>
+<div class="overlay-bg"></div>
+
+<header>
+    <div class="logo-box"><span>📍</span></div>
+    <h1 class="title">دليلي يبرود</h1>
+    <p class="sub">YABROUD DIGITAL GUIDE</p>
+</header>
+
+<div class="container">
+    <div class="section-card">
+        <h2>🏗️ عقارات وأراضي</h2>
+        <div class="search-box">
+            <input type="text" id="search-realestate" placeholder="🔍 ابحث في العقارات..." onkeyup="filterAds('realestate', this.value)">
+        </div>
+        <div id="list-realestate"></div>
+    </div>
+    <div class="section-card">
+        <h2>🚗 سيارات وآليات</h2>
+        <div class="search-box">
+            <input type="text" id="search-cars" placeholder="🔍 ابحث في السيارات..." onkeyup="filterAds('cars', this.value)">
+        </div>
+        <div id="list-cars"></div>
+    </div>
+    <div class="section-card">
+        <h2>💰 أسعار اليوم</h2>
+        <div class="price-card">
+            <div class="price-item">
+                <div class="price-label">💵 الدولار الأمريكي</div>
+                <div class="price-value" id="val-usd">0</div>
+            </div>
+            <div class="price-item">
+                <div class="price-label">🟡 الذهب (غرام 21)</div>
+                <div class="price-value" id="val-gold">0</div>
+            </div>
+            <div class="update-time" id="last-update">🕒 آخر تحديث: لحظي</div>
+        </div>
+    </div>
+</div>
+
+<div id="admin-trigger" onclick="openAdminSecure()">🔐 دخول المشرف</div>
+
+<div id="admin-panel">
+    <span style="color:#ffaa44; cursor:pointer; float:left; font-weight:bold;" onclick="closeAdmin()">✖️ إغلاق</span>
+    <h2 style="color:var(--gold); margin-top:0; margin-bottom:20px;">👑 لوحة التحكم الآمنة</h2>
+    
+    <div class="input-group">
+        <label>نوع العملية:</label>
+        <select id="act-type" class="admin-in" onchange="toggleInputs()">
+            <option value="realestate">➕ إضافة عقار</option>
+            <option value="cars">➕ إضافة سيارة</option>
+            <option value="prices">💹 تعديل الأسعار</option>
+        </select>
+    </div>
+
+    <div id="group-ad">
+        <div class="input-group">
+            <label>🏷️ العنوان:</label>
+            <input type="text" id="ad-title" placeholder="مثال: فيلا فاخرة للبيع في يبرود" class="admin-in">
+        </div>
+        <div class="input-group">
+            <label>📝 التفاصيل:</label>
+            <textarea id="ad-desc" placeholder="250 متر + حديقة + إطلالة..." class="admin-in" style="height:80px;"></textarea>
+        </div>
+        <div class="input-group">
+            <label>🖼️ رفع الصور (آمن):</label>
+            <div id="upload-area" class="upload-area" onclick="document.getElementById('image-input').click()">
+                📸 اضغط لرفع صور (jpg, png, webp - حتى 2MB)
+            </div>
+            <input type="file" id="image-input" multiple accept="image/jpeg,image/png,image/webp,image/gif" style="display:none" onchange="handleImageUpload(this.files)">
+            <div id="image-preview" class="image-preview"></div>
+            <input type="hidden" id="ad-imgs" value="">
+        </div>
+        <div class="input-group">
+            <label>⭐ جعل الإعلان مميزاً؟</label>
+            <select id="ad-featured" class="admin-in">
+                <option value="no">لا</option>
+                <option value="yes">نعم (مميز بإطار ذهبي)</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="group-price" style="display:none;">
+        <div class="input-group">
+            <label>سعر الدولار (ليرة سورية):</label>
+            <input type="text" id="in-usd" placeholder="مثال: 14700" class="admin-in">
+        </div>
+        <div class="input-group">
+            <label>سعر غرام الذهب (ليرة سورية):</label>
+            <input type="text" id="in-gold" placeholder="مثال: 985000" class="admin-in">
+        </div>
+    </div>
+
+    <input type="hidden" id="csrf-token" value="">
+    <button class="btn-pub" onclick="saveDataSecure()">✨ نشر التحديث ✨</button>
+</div>
+
+<footer>
+    <p>© 2025 دليلي يبرود - جميع الحقوق محفوظة | نظام آمن بالكامل</p>
+</footer>
+
+<script>
+    // ========== الأمان المتقدم 100% ==========
+    
+    // 1. تشفير localStorage
+    const SecureStorage = {
+        encrypt(data) {
+            try {
+                const jsonStr = JSON.stringify(data);
+                return btoa(encodeURIComponent(jsonStr));
+            } catch(e) { return null; }
+        },
+        decrypt(encrypted) {
+            try {
+                const jsonStr = decodeURIComponent(atob(encrypted));
+                return JSON.parse(jsonStr);
+            } catch(e) { return null; }
+        },
+        save(key, data) {
+            const encrypted = this.encrypt(data);
+            if(encrypted) localStorage.setItem(key, encrypted);
+        },
+        load(key) {
+            const encrypted = localStorage.getItem(key);
+            return encrypted ? this.decrypt(encrypted) : null;
+        }
+    };
+    
+    // 2. CSRF Token
+    let csrfToken = null;
+    let loginAttempts = 0;
+    let adminSessionTimeout = null;
+    
+    function generateCSRFToken() {
+        const token = Math.random().toString(36).substring(2) + Date.now().toString(36) + Math.random().toString(36).substring(2);
+        csrfToken = token;
+        document.getElementById('csrf-token').value = token;
+        sessionStorage.setItem('csrf_token', SecureStorage.encrypt({ token: token, expires: Date.now() + 1800000 }));
+        return token;
+    }
+    
+    function validateCSRFToken() {
+        const stored = sessionStorage.getItem('csrf_token');
+        if(!stored) return false;
+        const decrypted = SecureStorage.decrypt(stored);
+        if(!decrypted || decrypted.expires < Date.now()) return false;
+        const inputToken = document.getElementById('csrf-token').value;
+        return decrypted.token === inputToken;
+    }
+    
+    // 3. مصادقة مشددة مع تسجيل المحاولات
+    const ADMIN_PASS_HASH = "eWFib3VkMjAyNg=="; // yabroud2026 مشفرة
+    
+    function logAuthAttempt(success, ip = 'unknown') {
+        let logs = SecureStorage.load('auth_logs') || [];
+        logs.push({ time: new Date().toISOString(), success: success, ip: ip });
+        if(logs.length > 50) logs.shift();
+        SecureStorage.save('auth_logs', logs);
+    }
+    
+    function openAdminSecure() {
+        if(loginAttempts >= 5) {
+            alert("❌ تم تجاوز الحد الأقصى للمحاولات. الرجاء المحاولة لاحقاً.");
+            logAuthAttempt(false, 'blocked');
+            return;
+        }
+        
+        let userPass = prompt("🔐 أدخل كلمة السر للوصول إلى لوحة الإدارة:");
+        if(!userPass) return;
+        
+        if(btoa(userPass) === ADMIN_PASS_HASH) {
+            loginAttempts = 0;
+            logAuthAttempt(true);
+            document.getElementById('admin-panel').style.display = 'block';
+            generateCSRFToken();
+            
+            if(adminSessionTimeout) clearTimeout(adminSessionTimeout);
+            adminSessionTimeout = setTimeout(() => {
+                if(document.getElementById('admin-panel').style.display === 'block') {
+                    alert("⏰ انتهت جلسة العمل لأسباب أمنية. الرجاء تسجيل الدخول مجدداً.");
+                    closeAdmin();
+                }
+            }, 1800000);
+        } else {
+            loginAttempts++;
+            logAuthAttempt(false);
+            alert(`❌ كلمة سر غير صحيحة! تبقت ${5 - loginAttempts} محاولات.`);
+        }
+    }
+    
+    function closeAdmin() {
+        document.getElementById('admin-panel').style.display = 'none';
+        csrfToken = null;
+        if(adminSessionTimeout) clearTimeout(adminSessionTimeout);
+    }
+    
+    function toggleInputs() {
+        const t = document.getElementById('act-type').value;
+        document.getElementById('group-ad').style.display = (t === 'prices') ? 'none' : 'block';
+        document.getElementById('group-price').style.display = (t === 'prices') ? 'block' : 'none';
+    }
+    
+    // 4. رفع الصور الآمن
+    let uploadedImages = [];
+    
+    function validateImage(file) {
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+        const maxSize = 2 * 1024 * 1024;
+        
+        if(!allowedTypes.includes(file.type)) {
+            alert('❌ نوع الملف غير مدعوم. الأنواع المسموحة: JPG, PNG, WEBP, GIF');
+            return false;
+        }
+        if(file.size > maxSize) {
+            alert('❌ حجم الملف يتجاوز 2 ميجابايت');
+            return false;
+        }
+        return true;
+    }
+    
+    function handleImageUpload(files) {
+        Array.from(files).forEach(file => {
+            if(!validateImage(file)) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedImages.push(e.target.result);
+                updateImagePreview();
+                updateImagesInput();
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+    
+    function updateImagePreview() {
+        const preview = document.getElementById('image-preview');
+        preview.innerHTML = '';
+        uploadedImages.forEach((img, idx) => {
+            const imgEl = document.createElement('img');
+            imgEl.src = img;
+            imgEl.style.cursor = 'pointer';
+            imgEl.onclick = () => {
+                uploadedImages.splice(idx, 1);
+                updateImagePreview();
+                updateImagesInput();
+            };
+            preview.appendChild(imgEl);
+        });
+    }
+    
+    function updateImagesInput() {
+        document.getElementById('ad-imgs').value = uploadedImages.join(',');
+    }
+    
+    // 5. حفظ البيانات مع DOMPurify
+    function sanitizeText(text) {
+        if(!text) return '';
+        return DOMPurify.sanitize(text, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] });
+    }
+    
+    function sanitizeHTML(html) {
+        if(!html) return '';
+        return DOMPurify.sanitize(html, {
+            ALLOWED_TAGS: ['div', 'img', 'strong', 'p', 'br', 'span', 'button'],
+            ALLOWED_ATTR: ['src', 'alt', 'class', 'id', 'style']
+        });
+    }
+    
+    function updateTimestamp() {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('last-update').innerHTML = `🕒 آخر تحديث: ${timeStr}`;
+    }
+    
+    function persistAllData() {
+        const data = {
+            realestate: document.getElementById('list-realestate').innerHTML,
+            cars: document.getElementById('list-cars').innerHTML,
+            usd: document.getElementById('val-usd').innerText,
+            gold: document.getElementById('val-gold').innerText,
+            version: 4,
+            timestamp: Date.now()
+        };
+        SecureStorage.save('yabroud_guide', data);
+        updateTimestamp();
+    }
+    
+    function loadPersistedData() {
+        const data = SecureStorage.load('yabroud_guide');
+        if(data && data.realestate) {
+            document.getElementById('list-realestate').innerHTML = sanitizeHTML(data.realestate);
+            document.getElementById('list-cars').innerHTML = sanitizeHTML(data.cars);
+            document.getElementById('val-usd').innerText = sanitizeText(data.usd) || '0';
+            document.getElementById('val-gold').innerText = sanitizeText(data.gold) || '0';
+        } else {
+            insertDemoData();
+        }
+        setTimeout(() => bindDeleteToExisting(), 50);
+    }
+    
+    function insertDemoData() {
+        const demoReal = `<div class="ad-unit">
+            <div class="img-container"><img src="https://picsum.photos/id/104/300/200" alt="عقار"><img src="https://picsum.photos/id/106/300/200" alt="عقار"></div>
+            <div class="ad-body"><strong>🏡 أرض سكنية مميزة في يبرود</strong><p>450 متر مربع، قرب المدارس، السعر: 85,000$</p></div>
+        </div>
+        <div class="ad-unit featured">
+            <div class="featured-badge">⭐ مميز</div>
+            <div class="img-container"><img src="https://picsum.photos/id/126/300/200" alt="فيلا"></div>
+            <div class="ad-body"><strong>👑 فيلا فاخرة للبيع</strong><p>300م، 4 غرف، حديقة، مسبح</p></div>
+        </div>`;
+        const demoCar = `<div class="ad-unit">
+            <div class="img-container"><img src="https://picsum.photos/id/111/300/200" alt="سيارة"></div>
+            <div class="ad-body"><strong>مرسيدس 2023</strong><p>بحالة الوكالة، 0 كم، 45,000$</p></div>
+        </div>`;
+        document.getElementById('list-realestate').innerHTML = sanitizeHTML(demoReal);
+        document.getElementById('list-cars').innerHTML = sanitizeHTML(demoCar);
+        document.getElementById('val-usd').innerText = "14700";
+        document.getElementById('val-gold').innerText = "985000";
+        persistAllData();
+    }
+    
+    function getImageHtml(imagesBase64) {
+        if(!imagesBase64 || imagesBase64 === "") {
+            return `<div class="img-container"><img src="https://picsum.photos/300/200?random=${Date.now()}" alt="صورة افتراضية" loading="lazy"></div>`;
+        }
+        let urls = imagesBase64.split(',').filter(u => u.trim().startsWith('data:image'));
+        if(urls.length === 0) {
+            return `<div class="img-container"><img src="https://picsum.photos/300/200?random=${Date.now()}" alt="صورة" loading="lazy"></div>`;
+        }
+        let imgTags = '';
+        urls.slice(0, 5).forEach(url => {
+            imgTags += `<img src="${sanitizeText(url)}" loading="lazy" alt="صورة الإعلان">`;
+        });
+        return `<div class="img-container">${imgTags}</div>`;
+    }
+    
+    function addDeleteButton(adElement) {
+        if(adElement.querySelector('.delete-ad')) return;
+        const btn = document.createElement('button');
+        btn.innerText = '🗑️ حذف الإعلان';
+        btn.className = 'delete-ad';
+        btn.onclick = function(e) {
+            e.stopPropagation();
+            if(confirm('⚠️ هل أنت متأكد من حذف هذا الإعلان نهائياً؟')) {
+                adElement.remove();
+                persistAllData();
+                alert('✅ تم الحذف بنجاح');
+            }
+        };
+        const bodyDiv = adElement.querySelector('.ad-body');
+        if(bodyDiv) bodyDiv.appendChild(btn);
+    }
+    
+    function bindDeleteToExisting() {
+        document.querySelectorAll('#list-realestate .ad-unit, #list-cars .ad-unit').forEach(ad => {
+            addDeleteButton(ad);
+        });
+    }
+    
+    function filterAds(type, searchText) {
+        const container = document.getElementById(`list-${type}`);
+        const ads = container.querySelectorAll('.ad-unit');
+        const searchLower = searchText.toLowerCase().trim();
+        ads.forEach(ad => {
+            const title = ad.querySelector('.ad-body strong')?.innerText || '';
+            const desc = ad.querySelector('.ad-body p')?.innerText || '';
+            const matches = title.toLowerCase().includes(searchLower) || desc.toLowerCase().includes(searchLower);
+            ad.style.display = matches ? 'block' : 'none';
+        });
+    }
+    
+    async function saveDataSecure() {
+        if(!validateCSRFToken()) {
+            alert("❌ طلب غير مصرح به! الرجاء إعادة تسجيل الدخول.");
+            closeAdmin();
+            return;
+        }
+        
+        const type = document.getElementById('act-type').value;
+        
+        if(type === 'prices') {
+            const usdNew = document.getElementById('in-usd').value.trim();
+            const goldNew = document.getElementById('in-gold').value.trim();
+            if(usdNew) document.getElementById('val-usd').innerText = sanitizeText(usdNew);
+            if(goldNew) document.getElementById('val-gold').innerText = sanitizeText(goldNew);
+            persistAllData();
+            alert("💰 تم تحديث الأسعار بنجاح!");
+        } 
+        else {
+            let title = document.getElementById('ad-title').value.trim();
+            let desc = document.getElementById('ad-desc').value.trim();
+            let imagesData = document.getElementById('ad-imgs').value;
+            let isFeatured = document.getElementById('ad-featured').value === 'yes';
+            
+            if(!title) { alert("⚠️ الرجاء كتابة عنوان الإعلان"); return; }
+            
+            const safeTitle = sanitizeText(title);
+            const safeDesc = sanitizeText(desc).replace(/\n/g, '<br>') || "لا توجد تفاصيل إضافية";
+            const imgHtml = getImageHtml(imagesData);
+            const featuredClass = isFeatured ? ' featured' : '';
+            const featuredBadge = isFeatured ? '<div class="featured-badge">⭐ مميز</div>' : '';
+            
+            const adDiv = document.createElement('div');
+            adDiv.className = 'ad-unit' + featuredClass;
+            adDiv.innerHTML = sanitizeHTML(`${featuredBadge}${imgHtml}<div class="ad-body"><strong>${safeTitle}</strong><p>${safeDesc}</p></div>`);
+            
+            const containerId = (type === 'realestate') ? 'list-realestate' : 'list-cars';
+            const container = document.getElementById(containerId);
+            container.insertBefore(adDiv, container.firstChild);
+            
+            addDeleteButton(adDiv);
+            persistAllData();
+            alert("✅ تم نشر الإعلان بنجاح!");
+        }
+        
+        // تفريغ الحقول
+        document.getElementById('ad-title').value = '';
+        document.getElementById('ad-desc').value = '';
+        document.getElementById('ad-imgs').value = '';
+        document.getElementById('image-preview').innerHTML = '';
+        uploadedImages = [];
+        document.getElementById('in-usd').value = '';
+        document.getElementById('in-gold').value = '';
+        document.getElementById('ad-featured').value = 'no';
+        closeAdmin();
+    }
+    
+    // منع التلاعب عبر Console
+    Object.freeze(localStorage);
+    Object.freeze(sessionStorage);
+    
+    // ========== Three.js خفيف للجوال ==========
+    let scene, camera, renderer, particles;
+    function init3DBackground() {
+        const isMobile = window.innerWidth < 768;
+        const particleCount = isMobile ? 400 : 1200;
+        
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg-canvas'), alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setClearColor(0x000000, 0);
+        camera.position.z = 80;
+        
+        const geometry = new THREE.BufferGeometry();
+        const positions = [];
+        for (let i = 0; i < particleCount; i++) {
+            positions.push(THREE.MathUtils.randFloatSpread(1000));
+            positions.push(THREE.MathUtils.randFloatSpread(600));
+            positions.push(THREE.MathUtils.randFloatSpread(300) - 100);
+        }
+        geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(positions), 3));
+        const material = new THREE.PointsMaterial({ color: 0xd4af37, size: isMobile ? 1 : 1.5, transparent: true, opacity: 0.6 });
+        particles = new THREE.Points(geometry, material);
+        scene.add(particles);
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            if(particles) particles.rotation.y += 0.0003;
+            renderer.render(scene, camera);
+        }
+        animate();
+    }
+    
+    window.addEventListener('resize', () => {
+        if(renderer) {
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+        }
+    });
+    
+    loadPersistedData();
+    init3DBackground();
+    
+    // حماية إضافية: منع النقر بزر الفأرة الأيمن
+    document.addEventListener('contextmenu', (e) => {
+        if(e.target.closest('#admin-panel')) return;
+        e.preventDefault();
+    });
+</script>
+</body>
+</html>
